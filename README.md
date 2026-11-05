@@ -53,7 +53,7 @@ poster-rust/
 │   ├── qrcode.rs               # 二维码（qrcode crate 封装，精确像素）
 │   ├── config.rs               # 配置（image / captcha / poster 三段，可 serde 序列化）
 │   ├── mascot.rs               # 项目宠物 Posty：NAME / TAGLINE / art() / greet()
-│   └── assets.rs               # 内置素材：宠物 / 6 张背景 / 默认字体（阿里巴巴普惠体）
+│   └── assets.rs               # 内置素材：宠物 / 6 张背景 / 默认字体（思源黑体 CN，Apache-2.0）
 ├── assets/                     # pet.svg（README 顶部与文档图标）/ pet.png / backgrounds / fonts
 ├── tests/                      # 集成测试 11 套 / 80 用例（另 src/ 内 99 个单元测试 + 12 个文档测试）
 ├── examples/                   # 9 个可运行示例（含 axum / actix 服务、Social Preview 生成器）
@@ -310,7 +310,7 @@ builder.add_text("新品首发", TextElement {
     style: TextOptions {
         size: 48.0,                   // 字号（磅，96dpi）
         color: "#333333".into(),      // 颜色
-        font: None,                   // 字体文件，None = 随包分发的阿里巴巴普惠体
+        font: None,                   // 字体文件，None = 随包分发的思源黑体 CN
         align: poster::drivers::TextAlign::Center,  // left | center | right
         max_width: 600.0,             // 最大宽度（自动换行）
         line_height: Some(72.0),      // 行高

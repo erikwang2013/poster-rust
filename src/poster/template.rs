@@ -115,11 +115,6 @@ impl PosterTemplate {
             "elements": elements,
         })
     }
-
-    /// 导出为 JSON 文本（缩进格式）。
-    pub fn to_json(&self) -> Result<String> {
-        Ok(serde_json::to_string_pretty(&self.to_array())?)
-    }
 }
 
 #[cfg(test)]

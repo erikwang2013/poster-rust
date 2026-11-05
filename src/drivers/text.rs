@@ -528,7 +528,7 @@ mod tests {
 
     #[test]
     fn size_calibration_matches_reference_metrics() {
-        // 字号换算校准基准（size=48「海报Ag」墨迹高 65px、y 68..132，随包字体实测）。
+        // 字号换算校准基准（size=48「海报Ag」墨迹高 69px、y 67..135，随包字体实测）。
         // 改字体或换算系数时这里会先红。
         let f = test_font();
         let mut canvas = image::RgbaImage::from_pixel(700, 220, Rgba([255, 255, 255, 255]));
@@ -551,8 +551,7 @@ mod tests {
                 max_y = max_y.max(y as i32);
             }
         }
-        assert_eq!(max_y - min_y + 1, 65, "墨迹高应与校准基准一致（65px）");
-        assert_eq!((min_y, max_y), (68, 132), "基线位置也应与校准基准一致");
+        assert_eq!((min_y, max_y), (67, 135), "墨迹高与基线应与校准基准一致");
     }
 
     #[test]

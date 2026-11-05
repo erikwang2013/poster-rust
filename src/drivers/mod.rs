@@ -28,7 +28,7 @@ pub enum TextAlign {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct TextOptions {
-    /// 自定义字体路径；`None` = 用配置默认字体（随包分发的阿里巴巴普惠体）。
+    /// 自定义字体路径；`None` = 用配置默认字体（随包分发的思源黑体 CN）。
     pub font: Option<std::path::PathBuf>,
     /// 字号（px）。
     pub size: f32,

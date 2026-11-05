@@ -153,7 +153,7 @@ def architecture(lang):
          [("Rust ≥ 1.85（edition 2024）" if zh else "Rust ≥ 1.85 (edition 2024)",
            "全依赖纯 Rust，无需系统图像库" if zh else "All deps pure Rust — no system image libs"),
           ("随包素材" if zh else "Bundled assets",
-           "宠物 Posty · 6 张验证码背景 · 阿里巴巴普惠体" if zh else "Posty · 6 captcha backgrounds · Alibaba PuHuiTi font")]),
+           "宠物 Posty · 6 张验证码背景 · 思源黑体 CN" if zh else "Posty · 6 captcha backgrounds · Source Han Sans CN font")]),
     ]
     y = 84
     for ly, lh, fill, accent, label, items in layers:

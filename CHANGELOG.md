@@ -2,6 +2,28 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.0.0] - 2026-11-05
+
+### 安全
+- `cargo audit` 漏洞清零：
+  - `time` 0.3.45 → 0.3.55（RUSTSEC-2026-0009，栈耗尽 DoS）。
+  - `zstd` / `zstd-safe` / `zstd-sys` 升级到修复版本（RUSTSEC-2026-0391 / 0398 / 0403 / 0410 等）。
+  - `h2` 0.3.27（RUSTSEC-2026-0258）随 actix-web 测试依赖关闭默认 http2 特性而移除。
+  - `tokio` 1.53.2 → 1.54.1（RUSTSEC-2026-0386）。
+- 移除未使用的 dev-dependency `rqrr`（顺带移除带两条 unsound 警告的 `lru` 0.12）。
+
+### 变更（破坏性）
+- 移除无调用的公共 API：`ImageDriver::{into_image, sharpen, pixelate}`、
+  `PosterTemplate::to_json`、`CaptchaManager::with_identity_resolver`、
+  `integrations::poem::captcha_image_route`。多用户限流身份请使用 `verify_as`。
+- 默认字体由阿里巴巴普惠体（再分发受限）换为思源黑体 CN Regular（Apache-2.0），
+  随包附 `assets/fonts/LICENSE-SourceHanSans.txt`；文字度量随之变化。
+- dev-dependency `actix-web` 改为 `default-features = false, features = ["macros"]`。
+
+### 移除
+- `docs/mascot.svg`（与 `assets/pet.svg` 完全重复且无引用）。
+- `examples/output/` 示例生成产物。
+
 ## [2.0.1] - 2026-10-11
 
 ### 修复
@@ -128,6 +150,7 @@
   默认中文字体阿里巴巴普惠体。
 - 中英双语文档 + 架构 / 功能设计图。
 
+[3.0.0]: https://github.com/erikwang2013/poster-rust/releases/tag/v3.0.0
 [2.0.1]: https://github.com/erikwang2013/poster-rust/releases/tag/v2.0.1
 [2.0.0]: https://github.com/erikwang2013/poster-rust/releases/tag/v2.0.0
 [1.1.2]: https://github.com/erikwang2013/poster-rust/releases/tag/v1.1.2

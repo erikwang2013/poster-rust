@@ -18,10 +18,7 @@ use std::net::IpAddr;
 
 use poem::error::ReadBodyError;
 use poem::web::{Path, RemoteAddr};
-use poem::{
-    Body, FromRequest, Request, RequestBody, Response, Route, RouteMethod, get, http::StatusCode,
-    post,
-};
+use poem::{Body, FromRequest, Request, RequestBody, Response, Route, get, http::StatusCode, post};
 
 use crate::captcha::Answer;
 use crate::guard::{Guard, client_identity};
@@ -136,9 +133,4 @@ pub fn routes_at(prefix: &str) -> Route {
         .at(format!("{prefix}/new"), get(captcha_new))
         .at(format!("{prefix}/verify"), post(captcha_verify))
         .at(format!("{prefix}/:key"), get(captcha_image))
-}
-
-/// 供手工拼装时使用：`MethodRouter` 形式的出图路由。
-pub fn captcha_image_route() -> RouteMethod {
-    get(captcha_image)
 }

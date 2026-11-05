@@ -363,7 +363,7 @@ graph LR
     SRC --> INTEG_DIR["integrations/<br/>8 框架（feature 门控）"]
     SRC --> QR["qrcode.rs<br/>二维码封装"]
 
-    ASSETS --> ASSETS_F["pet.svg / pet.png<br/>backgrounds/*.png<br/>fonts/Alibaba-PuHuiTi-Regular.ttf"]
+    ASSETS --> ASSETS_F["pet.svg / pet.png<br/>backgrounds/*.png<br/>fonts/SourceHanSansCN-Regular.otf"]
 
     TESTS --> T_DIRS["captcha / poster / drivers / storage / qrcode / integrations"]
 ```

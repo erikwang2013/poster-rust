@@ -51,7 +51,7 @@ pub enum Placeholder {
 pub struct ImageOptions {
     /// `save()` / `output()` 未显式指定质量时的默认 JPEG 质量 0-100。
     pub quality: u8,
-    /// 默认字体路径；`None` = 随包分发的阿里巴巴普惠体。
+    /// 默认字体路径；`None` = 随包分发的思源黑体 CN。
     pub font: Option<PathBuf>,
 }
 
@@ -198,7 +198,7 @@ pub struct PosterOptions {
     pub default_width: u32,
     /// 画布默认高（px）。
     pub default_height: u32,
-    /// 默认字体路径；`None` = 随包分发的阿里巴巴普惠体。
+    /// 默认字体路径；`None` = 随包分发的思源黑体 CN。
     pub font: Option<PathBuf>,
     /// `save()` 未显式指定质量时的默认 JPEG 质量 0-100。
     pub jpeg_quality: u8,
@@ -301,7 +301,7 @@ pub fn global() -> &'static PosterConfig {
     GLOBAL.get_or_init(PosterConfig::default)
 }
 
-/// 默认字体路径：配置优先，否则用随包分发的阿里巴巴普惠体。
+/// 默认字体路径：配置优先，否则用随包分发的思源黑体 CN。
 pub fn resolve_font(config: &PosterConfig, font: Option<&std::path::Path>) -> PathBuf {
     font.map(PathBuf::from)
         .or_else(|| config.image.font.clone())

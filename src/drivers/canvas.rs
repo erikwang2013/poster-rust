@@ -95,10 +95,6 @@ impl ImageDriver {
         &mut self.img
     }
 
-    pub fn into_image(self) -> RgbaImage {
-        self.img
-    }
-
     // ── 字体 ──────────────────────────────────────────────
 
     /// 取（并缓存）指定路径的字体。
@@ -411,26 +407,6 @@ impl ImageDriver {
         let passes = (radius as f32 / 2.0).clamp(1.0, 8.0);
         let small = image::imageops::blur(&small, passes * 0.6);
         self.img = image::imageops::resize(&small, w, h, image::imageops::FilterType::Triangle);
-    }
-
-    /// 锐化：3×3 卷积核，中心 `4a+1`、四邻 `-a`。
-    pub fn sharpen(&mut self, amount: f32) {
-        let a = amount.clamp(0.0, 3.0);
-        if a == 0.0 {
-            return;
-        }
-        let kernel: [f32; 9] = [0.0, -a, 0.0, -a, 4.0 * a + 1.0, -a, 0.0, -a, 0.0];
-        self.img = convolve3x3(&self.img, &kernel);
-    }
-
-    /// 马赛克：按块均值降采样再最近邻放大。
-    pub fn pixelate(&mut self, block: u32) {
-        let block = block.max(1);
-        let (w, h) = self.size();
-        let (sw, sh) = ((w / block).max(1), (h / block).max(1));
-        let small =
-            image::imageops::resize(&self.img, sw, sh, image::imageops::FilterType::Triangle);
-        self.img = image::imageops::resize(&small, w, h, image::imageops::FilterType::Nearest);
     }
 
     // ── 输出 ──────────────────────────────────────────────
@@ -1018,35 +994,6 @@ fn sample_bilinear(src: &RgbaImage, x: f32, y: f32) -> Rgba<u8> {
         out[i] = (top + (bot - top) * fy).round().clamp(0.0, 255.0) as u8;
     }
     Rgba(out)
-}
-
-/// 3×3 卷积（RGB 通道；alpha 原样保留）。
-fn convolve3x3(img: &RgbaImage, kernel: &[f32; 9]) -> RgbaImage {
-    let (w, h) = (img.width(), img.height());
-    let mut out = img.clone();
-    // ponytail: 试过「内部行免边界判断 + 裸字节索引」的抽段版，实测反而慢 ~12%
-    // （bounds check 无法被证明、分支体搬进热循环），已回退；要真加速得走 SIMD 卷积。
-    for y in 0..h {
-        for x in 0..w {
-            let mut acc = [0.0f32; 3];
-            for (ki, &k) in kernel.iter().enumerate() {
-                let (kx, ky) = ((ki % 3) as i64 - 1, (ki / 3) as i64 - 1);
-                let (sx, sy) = (x as i64 + kx, y as i64 + ky);
-                if sx < 0 || sy < 0 || sx >= w as i64 || sy >= h as i64 {
-                    continue;
-                }
-                let p = img.get_pixel(sx as u32, sy as u32);
-                for (c, slot) in acc.iter_mut().enumerate() {
-                    *slot += p.0[c] as f32 * k;
-                }
-            }
-            let p = out.get_pixel_mut(x, y);
-            for (c, value) in acc.iter().enumerate() {
-                p.0[c] = value.clamp(0.0, 255.0).round() as u8;
-            }
-        }
-    }
-    out
 }
 
 fn normalize_format(format: Option<&str>) -> String {

@@ -3,7 +3,7 @@
 //! 路径布局：
 //! - `assets/pet.png` / `assets/pet.svg` —— 宠物，`include_bytes!` 内嵌，随包分发
 //! - `assets/backgrounds/*.png` —— 验证码内置背景（400×250），内嵌
-//! - `assets/fonts/Alibaba-PuHuiTi-Regular.ttf` —— 默认字体（9.7MB，不内嵌，按路径暴露）
+//! - `assets/fonts/SourceHanSansCN-Regular.otf` —— 默认字体（8.4MB，不内嵌，按路径暴露）
 
 use std::path::PathBuf;
 
@@ -38,11 +38,11 @@ pub const BACKGROUNDS: [(&str, &[u8]); 6] = [
     ("sunset", include_bytes!("../assets/backgrounds/sunset.png")),
 ];
 
-/// 随包分发的默认字体路径（阿里巴巴普惠体）。
+/// 随包分发的默认字体路径（思源黑体 CN，Apache-2.0）。
 ///
 /// 经 `CARGO_MANIFEST_DIR` 定位：源码构建与 crates.io 安装（源码目录已解包）均可用。
 pub fn default_font_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/fonts/Alibaba-PuHuiTi-Regular.ttf")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/fonts/SourceHanSansCN-Regular.otf")
 }
 
 /// 宠物 PNG 在源码树中的路径。
@@ -67,7 +67,7 @@ mod tests {
     fn bundled_assets_exist_on_disk() {
         let font = default_font_path();
         assert!(font.exists(), "缺少默认字体: {}", font.display());
-        assert_eq!(font.file_name().unwrap(), "Alibaba-PuHuiTi-Regular.ttf");
+        assert_eq!(font.file_name().unwrap(), "SourceHanSansCN-Regular.otf");
         assert!(pet_path().exists());
     }
 

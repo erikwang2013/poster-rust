@@ -30,8 +30,6 @@ use super::{
 /// 验证码管理器。`Send + Sync`，无全局可变状态，可 `Arc` 共享给各 Web 框架的请求守卫。
 pub struct CaptchaManager {
     ctx: Arc<Ctx>,
-    /// 限流身份解析器：登录用户可用 uid，默认由框架层注入客户端 IP 等。
-    identity: Option<Arc<dyn Fn() -> String + Send + Sync>>,
 }
 
 impl Default for CaptchaManager {
@@ -69,17 +67,7 @@ impl CaptchaManager {
     pub fn with_config_and_storage(config: Arc<PosterConfig>, storage: Arc<dyn Storage>) -> Self {
         Self {
             ctx: Arc::new(Ctx { config, storage }),
-            identity: None,
         }
-    }
-
-    /// 注入限流身份解析器。
-    pub fn with_identity_resolver(
-        mut self,
-        resolver: Arc<dyn Fn() -> String + Send + Sync>,
-    ) -> Self {
-        self.identity = Some(resolver);
-        self
     }
 
     /// 存储写探针：接线期（应用启动）调用，让后端不可用在第一个请求前就暴露。
@@ -97,13 +85,9 @@ impl CaptchaManager {
         CaptchaFactory::create(Arc::clone(&self.ctx), captcha_type)
     }
 
-    /// 校验（限流身份取自身份解析器，未注入时为 `"default"`）。
+    /// 校验（限流身份固定为 `"default"`；多用户服务请用 [`verify_as`](Self::verify_as)）。
     pub fn verify(&self, key: &str, answer: Answer) -> Result<bool> {
-        let identity = match &self.identity {
-            Some(resolver) => resolver(),
-            None => "default".to_string(),
-        };
-        self.verify_as(key, answer, &identity)
+        self.verify_as(key, answer, "default")
     }
 
     /// 校验，显式指定限流身份（多用户服务应走这个入口：IP / uid / session）。
