@@ -1,13 +1,13 @@
 [package]
 name = "poster-rust"
-version = "3.0.0"
+version = "3.0.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust captcha (click/rotate/slider) and poster generation — framework-agnostic core with axum / actix-web / rocket / poem / salvo / warp / bee-rust / e-cat integrations."
 license = "MIT"
 authors = ["erik <erik@erik.xyz>"]
 repository = "https://github.com/erikwang2013/poster-rust"
-homepage = "https://erik.xyz"
+homepage = "https://package.erik.xyz/poster"
 readme = "README.md"
 keywords = ["captcha", "poster", "image", "qr-code", "axum"]
 categories = ["multimedia::images", "web-programming"]

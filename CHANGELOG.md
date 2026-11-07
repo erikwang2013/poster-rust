@@ -2,6 +2,11 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.0.1] - 2026-11-07
+
+### 变更
+- `homepage` 指向 <https://package.erik.xyz/poster>。
+
 ## [3.0.0] - 2026-11-05
 
 ### 安全
@@ -150,6 +155,7 @@
   默认中文字体阿里巴巴普惠体。
 - 中英双语文档 + 架构 / 功能设计图。
 
+[3.0.1]: https://github.com/erikwang2013/poster-rust/releases/tag/v3.0.1
 [3.0.0]: https://github.com/erikwang2013/poster-rust/releases/tag/v3.0.0
 [2.0.1]: https://github.com/erikwang2013/poster-rust/releases/tag/v2.0.1
 [2.0.0]: https://github.com/erikwang2013/poster-rust/releases/tag/v2.0.0
