@@ -2,6 +2,41 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.0.2] - 2026-12-29
+
+### 安全
+- `cargo audit` 漏洞清零：
+  - `actix-web` 4.15.0 → 4.25.1（RUSTSEC-2026-0447）；连带 `actix-http` 3.18.12 → 3.25.0
+    （RUSTSEC-2026-0446 / 0448 / 0455 / 0552 / 0553 / 0554）。
+  - `cookie` 0.18.2 → 0.18.4（RUSTSEC-2026-0594）。
+  - `serde_json` 1.0.151 → 1.0.157（RUSTSEC-2026-0650）。
+  - `url` 2.5.8 → 2.5.9（RUSTSEC-2026-0592）。
+  - yanked 版本替换：`serde` / `serde_core` / `serde_derive` 1.0.229 → 1.0.230、
+    `pin-project-lite` 0.2.17 → 0.2.19、`owned_ttf_parser` 0.25.1 → 0.25.3
+    （连带 `ab_glyph` 0.2.32 → 0.2.33 以适配其 API）、
+    `rustix` 1.1.5 → 1.1.7（RUSTSEC-2026-0486）。
+  - 剩余 5 条 unmaintained 警告（`cargo audit` 退出码 0，非漏洞）：`chrono`（直接依赖，
+    日历元素必需）、`chrono-tz` / `chrono-tz-build`（`bee-rust` → `bee_router` → `bee_template`
+    → `tera` 1.20 间接依赖，`tera` 1.x 仍使用 chrono-tz 0.9）、`paste`（`imageproc` →
+    `nalgebra` → `simba` 间接依赖）、`ttf-parser`（`ab_glyph` 间接依赖，0.25.1 已是最新）。
+- MSRV 说明：默认 feature 保持 Rust 1.85；可选 `actix` feature 依赖 actix-web 4.18+
+  （漏洞修复的最低版本），实际需要 Rust ≥ 1.89。
+
+### 修复
+- `FileStorage::delete` 持进程内互斥锁，与 `increment` 的读改写串行——修复并发校验时
+  `increment` 把已删载荷写回、同一验证码被兑换两次（双花）的竞态；`FileStorage::get` 同步持锁，
+  避免过期清理误删并发写入的新记录。
+- 点击验证坐标比对显式拒绝 `NaN` 坐标 / 容差：`NaN` 坐标不再通过容差检查（旋转 / 滑块本就失败关闭）。
+- `integrations` 模块注释里的配置项名 `captcha.track` 更正为 `captcha.trajectory`。
+
+### 测试
+- 回归单测：`FileStorage::delete` 等待进行中的 `increment` 释放锁；`check_click` 拒绝 `NaN`。
+
+### 文档
+- README（中 / 英）：依赖版本示例 `1.0` → `3.0`；旋转验证角度范围按难度写明
+  （medium 30°~200° / easy 10°~90° / hard 90°~330°）；注明 `actix` feature 需要 Rust ≥ 1.89；
+  更新源码行数与测试数量。
+
 ## [3.0.1] - 2026-11-07
 
 ### 变更
@@ -155,6 +190,7 @@
   默认中文字体阿里巴巴普惠体。
 - 中英双语文档 + 架构 / 功能设计图。
 
+[3.0.2]: https://github.com/erikwang2013/poster-rust/releases/tag/v3.0.2
 [3.0.1]: https://github.com/erikwang2013/poster-rust/releases/tag/v3.0.1
 [3.0.0]: https://github.com/erikwang2013/poster-rust/releases/tag/v3.0.0
 [2.0.1]: https://github.com/erikwang2013/poster-rust/releases/tag/v2.0.1

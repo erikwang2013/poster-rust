@@ -35,7 +35,7 @@ poster-rust is a Rust image toolkit that does two things, and does them well:
 
 ```
 poster-rust/
-├── src/                        # 51 files / ~9,800 lines
+├── src/                        # 51 files / ~11,200 lines
 │   ├── lib.rs                  # Exports + helpers (captcha_create / captcha_verify / poster_create)
 │   ├── captcha/                # 4 types + factory + manager + rate limiter + trajectory
 │   │   ├── click.rs            #   Click (text / 11 procedural icon targets)
@@ -52,7 +52,7 @@ poster-rust/
 │   ├── mascot.rs               # Mascot Posty: NAME / TAGLINE / art() / greet()
 │   └── assets.rs               # Bundled: mascot / 6 backgrounds / default font
 ├── assets/                     # pet.svg (README + docs icon) / pet.png / backgrounds / fonts
-├── tests/                      # 11 integration suites / 80 cases (+ 99 unit tests in src/, 12 doctests)
+├── tests/                      # 12 integration suites / 103 cases (+ 111 unit tests in src/, 12 doctests)
 ├── examples/                   # 9 runnable examples (incl. axum / actix servers, social preview)
 ├── scripts/                    # gen-diagrams.py: builds the zh/en SVG diagrams
 └── docs/                       # SVG diagrams (zh+en) / architecture.md / social preview / donate codes
@@ -122,7 +122,7 @@ Fluent Builder API with 14 element types:
 cargo add poster-rust
 ```
 
-Requires Rust ≥ 1.85 (edition 2024). All dependencies are pure Rust — no system image libraries.
+Requires Rust ≥ 1.85 (edition 2024; the optional `actix` feature depends on actix-web 4.18+, which needs Rust ≥ 1.89). All dependencies are pure Rust — no system image libraries.
 
 Optional features:
 
@@ -135,7 +135,7 @@ Optional features:
 
 ```toml
 [dependencies]
-poster-rust = { version = "1.0", features = ["axum", "redis"] }
+poster-rust = { version = "3.0", features = ["axum", "redis"] }
 ```
 
 ## Usage
@@ -324,7 +324,7 @@ HttpServer::new(move || {
 Same `Guard`, per-framework extractors:
 
 ```toml
-poster-rust = { version = "1.0", features = ["rocket"] }   # or poem / salvo / warp / bee-rust / ecat
+poster-rust = { version = "3.0", features = ["rocket"] }   # or poem / salvo / warp / bee-rust / ecat
 ```
 
 All 8 frameworks now expose the same three routes:

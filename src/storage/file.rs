@@ -2,8 +2,9 @@
 //!
 //! 并发约定：
 //! - 写：同目录临时文件 + `rename()` 原子替换，读方只会看到完整旧内容或完整新内容；
-//! - `set` / `increment` / `increment_or_init` 都是读改写，进程内用互斥锁串行化
-//!   （见下方 `ponytail` 注）。
+//! - `get` / `set` / `delete` / `increment` / `increment_or_init` 全部持同一把进程内互斥锁
+//!   串行化（见下方 `ponytail` 注）；`delete` 不持锁时会被并发的 `increment` 写回文件，
+//!   导致同一载荷被删两次、双花。
 //!
 //! 回收：`set` 每 [`SWEEP_EVERY`] 次摊还扫一遍目录，清掉过期文件与孤儿 `*.tmp`；
 //! 存活文件数达 [`FILE_BUDGET`] 后 `set` 失败关闭（无界增长 DoS 的封顶）。
@@ -173,6 +174,7 @@ fn read_expiry(path: &Path) -> Option<u64> {
 
 impl Storage for FileStorage {
     fn get(&self, key: &str) -> Result<Option<StoredEntry>> {
+        let _guard = self.lock();
         let path = self.file_path(key)?;
         let Some(record) = self.read_record(&path) else {
             return Ok(None);
@@ -213,6 +215,7 @@ impl Storage for FileStorage {
     }
 
     fn delete(&self, key: &str) -> Result<bool> {
+        let _guard = self.lock();
         match std::fs::remove_file(self.file_path(key)?) {
             Ok(()) => Ok(true),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
@@ -398,6 +401,29 @@ mod tests {
         s.increment("k").unwrap();
         s.set("k", b"v2", Duration::from_secs(60)).unwrap();
         assert_eq!(s.increment("k").unwrap(), Some(1));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn delete_waits_for_an_in_flight_increment() {
+        let dir = temp_dir("delete-lock");
+        let s = std::sync::Arc::new(FileStorage::new(&dir).unwrap());
+        s.set("k", b"v", Duration::from_secs(60)).unwrap();
+
+        // 模拟 increment 的读改写进行中：delete 必须等锁释放，不能在写回后被「复活」
+        let guard = s.lock();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let s2 = std::sync::Arc::clone(&s);
+        let t = std::thread::spawn(move || {
+            let removed = s2.delete("k").unwrap();
+            tx.send(removed).unwrap();
+        });
+        std::thread::sleep(Duration::from_millis(50));
+        assert!(rx.try_recv().is_err(), "持锁期间 delete 不得完成");
+        drop(guard);
+        assert!(rx.recv_timeout(Duration::from_secs(5)).unwrap());
+        t.join().unwrap();
+        assert!(s.get("k").unwrap().is_none());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

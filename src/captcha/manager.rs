@@ -202,7 +202,10 @@ fn check_click(payload: &Value, points: &[(f32, f32)], tolerance: f32) -> bool {
             return false;
         };
         let (dx, dy) = (*x as f64 - tx, *y as f64 - ty);
-        if (dx * dx + dy * dy).sqrt() > tolerance as f64 {
+        let distance = (dx * dx + dy * dy).sqrt();
+        let limit = tolerance as f64;
+        // `>` 对 NaN 返回 false，会误放行；坐标或容差为 NaN 一律失败
+        if distance.is_nan() || limit.is_nan() || distance > limit {
             return false;
         }
     }
@@ -274,6 +277,10 @@ mod tests {
             "顺序相反应失败"
         );
         assert!(!check_click(&payload, &[(50.0, 50.0)], 18.0), "数量不符");
+        assert!(
+            !check_click(&payload, &[(f32::NAN, 50.0), (120.0, 90.0)], 18.0),
+            "NaN 坐标不得通过"
+        );
         assert!(!check_click(&json!({"targets": []}), &[], 18.0), "空目标");
     }
 

@@ -6,7 +6,7 @@
 
 /// `POST {path}/verify` 请求体的字节上限（2 MiB，与 axum/actix/salvo 的默认体上限一致）。
 ///
-/// 不能更小：开启轨迹校验（`captcha.track`）后 `answer` 里要带一整条鼠标轨迹，
+/// 不能更小：开启轨迹校验（`captcha.trajectory`）后 `answer` 里要带一整条鼠标轨迹，
 /// 正常量级远高于 64 KiB；2 MiB 已经足够挡住「无上限读进内存」的 DoS。
 /// 目前只有 warp（默认无限制）与 poem（全量读）需要显式用它；
 /// 其余四家的 JSON 提取器自带同等量级的默认上限。

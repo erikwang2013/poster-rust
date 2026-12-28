@@ -35,7 +35,7 @@ poster-rust 是一个 Rust 图像工具包，只做两件事，并且做到够�
 
 ```
 poster-rust/
-├── src/                        # 51 个文件 / 约 9800 行
+├── src/                        # 51 个文件 / 约 11200 行
 │   ├── lib.rs                  # 导出 + 辅助函数（captcha_create / captcha_verify / poster_create）
 │   ├── captcha/                # 验证码模块：4 种类型 + 工厂 + 管理器 + 限流 + 轨迹校验
 │   │   ├── click.rs            #   点击验证（文字 / 11 种程序化图标目标）
@@ -55,7 +55,7 @@ poster-rust/
 │   ├── mascot.rs               # 项目宠物 Posty：NAME / TAGLINE / art() / greet()
 │   └── assets.rs               # 内置素材：宠物 / 6 张背景 / 默认字体（思源黑体 CN，Apache-2.0）
 ├── assets/                     # pet.svg（README 顶部与文档图标）/ pet.png / backgrounds / fonts
-├── tests/                      # 集成测试 11 套 / 80 用例（另 src/ 内 99 个单元测试 + 12 个文档测试）
+├── tests/                      # 集成测试 12 套 / 103 用例（另 src/ 内 111 个单元测试 + 12 个文档测试）
 ├── examples/                   # 9 个可运行示例（含 axum / actix 服务、Social Preview 生成器）
 ├── scripts/                    # gen-diagrams.py：生成 docs/ 下的中英 SVG 图
 └── docs/                       # 中英架构图（SVG）/ architecture.md / Social Preview / 赞赏码
@@ -125,7 +125,7 @@ poster-rust 提供 3 个辅助函数、原生 Guard 请求守卫与 8 个框架�
 cargo add poster-rust
 ```
 
-系统要求：Rust ≥ 1.85（edition 2024）。全部依赖为纯 Rust，无需任何系统图像库。
+系统要求：Rust ≥ 1.85（edition 2024；可选 `actix` feature 依赖 actix-web 4.18+，需要 Rust ≥ 1.89）。全部依赖为纯 Rust，无需任何系统图像库。
 
 可选 feature：
 
@@ -138,7 +138,7 @@ cargo add poster-rust
 
 ```toml
 [dependencies]
-poster-rust = { version = "1.0", features = ["axum", "redis"] }
+poster-rust = { version = "3.0", features = ["axum", "redis"] }
 ```
 
 ## 使用说明
@@ -176,7 +176,7 @@ let pass = manager.verify(&result.key, Answer::Click(vec![
 
 #### 2. 旋转验证码 (RotateCaptcha)
 
-系统随机旋转图片 30°~330°，用户拖动滑块将图片旋转回正。
+系统随机旋转图片（默认 medium 难度 30°~200°；easy 10°~90°，hard 90°~330°；`set_angle_range` 只能收窄），用户拖动滑块将图片旋转回正。
 
 ```rust
 let result = manager.create(Some("rotate"))?
@@ -608,7 +608,7 @@ HttpServer::new(move || {
 同一套 `Guard`，各自提取器（Rocket `FromRequest` / Poem `FromRequest` / Salvo `Handler` / Warp filter / bee-rust（`bee_router`，axum 兼容）/ e-cat（axum 兼容））：
 
 ```toml
-poster-rust = { version = "1.0", features = ["rocket"] }   # 或 poem / salvo / warp / bee-rust / ecat
+poster-rust = { version = "3.0", features = ["rocket"] }   # 或 poem / salvo / warp / bee-rust / ecat
 ```
 
 8 个框架现在端点齐平，每个集成都提供三条路由：
