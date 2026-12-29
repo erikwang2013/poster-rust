@@ -73,9 +73,9 @@ fn contrast(driver: &mut ImageDriver, amount: f32) {
     }
     let factor = (1.0 + amount / 100.0).powi(2);
     for pixel in driver.image_mut().pixels_mut() {
-        for channel in 0..3 {
-            let v = (pixel.0[channel] as f32 / 255.0 - 0.5) * factor + 0.5;
-            pixel.0[channel] = (v * 255.0).clamp(0.0, 255.0).round() as u8;
+        for channel in &mut pixel.0[..3] {
+            let v = (*channel as f32 / 255.0 - 0.5) * factor + 0.5;
+            *channel = (v * 255.0).clamp(0.0, 255.0).round() as u8;
         }
     }
 }
